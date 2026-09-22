@@ -1,0 +1,8 @@
+{
+  "repository": "Dev-Jahn/khala-network",
+  "minimum_version": "0.9.5",
+  "capabilities": {
+    "send_request_id": 1,
+    "inbox_ack_read": 1
+  }
+}

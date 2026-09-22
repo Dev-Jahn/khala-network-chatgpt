@@ -18,6 +18,9 @@ khala-chatgpt = "khala_chatgpt.__main__:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+khala_chatgpt = ["compatibility.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

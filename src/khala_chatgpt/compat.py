@@ -1,9 +1,12 @@
+from importlib import resources
 import json
 from pathlib import Path
 import re
 
 
-CONTRACT_PATH = Path(__file__).resolve().parents[2] / "compatibility.json"
+# Shipped as package data so an installed (non-editable) bridge finds it; the
+# repository root's compatibility.json is a symlink to this file.
+CONTRACT_PATH = Path(str(resources.files("khala_chatgpt").joinpath("compatibility.json")))
 VERSION = re.compile(r"\d+\.\d+\.\d+\Z")
 VERSION_LINE = re.compile(r"^KHALA_VERSION=(\d+\.\d+\.\d+)$", re.MULTILINE)
 

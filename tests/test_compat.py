@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -55,3 +56,15 @@ def test_check_reports_cli_version(monkeypatch, capsys, tmp_path):
     __main__.main()
 
     assert "Khala CLI version=0.9.8" in capsys.readouterr().out
+
+
+def test_contract_is_package_data_and_root_symlink():
+    from importlib import resources
+    from khala_chatgpt.compat import CONTRACT_PATH, load_contract
+    root = Path(__file__).resolve().parents[1]
+    packaged = resources.files("khala_chatgpt").joinpath("compatibility.json")
+    assert packaged.is_file()
+    assert Path(str(packaged)) == CONTRACT_PATH
+    link = root / "compatibility.json"
+    assert link.is_symlink() and link.resolve() == CONTRACT_PATH.resolve()
+    assert load_contract()["minimum_version"] == json.loads(packaged.read_text())["minimum_version"]
