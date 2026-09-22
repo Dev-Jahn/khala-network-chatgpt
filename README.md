@@ -48,18 +48,24 @@ For a deployment that already created `cg-...@mini` mailboxes, initialize the ne
 ## Prerequisites
 
 - Python 3.11 or later, Bash, and the standard Unix tools used by Khala.
-- The Khala compatibility commit pinned in [compatibility.json](compatibility.json). The server will not start with unmodified v0.9.4.
+- Khala CLI and `khala-link` 0.9.5 or later. The minimum version and required capabilities are defined in [compatibility.json](compatibility.json); v0.9.4 is refused.
 - The existing Khala carrier binary, `khala-link`, and SSH access to the existing network.
 - A Secure MCP Tunnel dedicated to one user, or HTTPS with an OAuth authorization server.
 
-Only the ChatGPT node's CLI needs the compatibility changes. The message format and carrier protocol remain compatible, so the changes do not need to be deployed across all eight existing servers.
+Only the ChatGPT node's CLI needs these capabilities. The message format and carrier protocol remain compatible, so the same version does not need to be deployed across all eight existing servers.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[test]'
 ```
 
-Use the commit specified in `compatibility.json` in your Khala checkout, and verify that `khala capabilities` reports both `send_request_id` and `inbox_ack_read` as 1. The full Khala source is not duplicated in this repository.
+Install the latest compatible upstream release into the example prefix with:
+
+```bash
+.venv/bin/python scripts/sync_khala.py --prefix /opt/khala-network
+```
+
+Use `--version X.Y.Z` to select a release or `--dry-run` to validate it without writing. The script verifies the release tag against the CLI's `KHALA_VERSION`, verifies the host `khala-link` asset against its GitHub release digest, and records the installed version in `/opt/khala-network/khala-version.json`. It updates binaries atomically but does not restart services. `khala-chatgpt check` reports the CLI version, refuses versions below the contract minimum, and verifies that `khala capabilities` reports both `send_request_id` and `inbox_ack_read` as 1.
 
 ## Connecting to the network
 
@@ -154,7 +160,7 @@ Send retry records are retained independently of outbox retention and contain th
 ## Validation
 
 ```bash
-KHALA_TEST_BIN=/absolute/path/to/patched/khala .venv/bin/python -m pytest -q
+KHALA_TEST_BIN=/absolute/path/to/current/khala .venv/bin/python -m pytest -q
 ```
 
 The tests create temporary Khala nodes and use the actual CLI and MCP stdio/HTTP transports. Delivery is verified through local reconciliation. The production SSH carrier, OAuth login UX, and actual ChatGPT connection must be verified separately after deployment.

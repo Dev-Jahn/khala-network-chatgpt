@@ -10,6 +10,7 @@ Group=khala-chatgpt
 Environment=HOME=/var/lib/khala-chatgpt
 Environment=KHALA_HOME=/var/lib/khala-chatgpt/.khala
 Environment=KHALA_RUNTIME_DIR=/var/lib/khala-chatgpt/runtime
+# CLI and khala-link are synced into this example prefix by scripts/sync_khala.py.
 ExecStart=/opt/khala-network/bin/khala link
 Restart=on-failure
 RestartSec=5

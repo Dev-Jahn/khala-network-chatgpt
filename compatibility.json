@@ -1,8 +1,6 @@
 {
   "repository": "Dev-Jahn/khala-network",
-  "base_commit": "3b1bbbdb87f139b322535742682ffa7635b7642d",
-  "required_commit": "dd9409aa7bf652068e0eb5981dfae2e7fb13dcbe",
-  "pull_request": "https://github.com/Dev-Jahn/khala-network/pull/1",
+  "minimum_version": "0.9.5",
   "capabilities": {
     "send_request_id": 1,
     "inbox_ack_read": 1

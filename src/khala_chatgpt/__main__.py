@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 from .bridge import Bridge
+from .compat import load_contract, require_minimum_version
 from .config import load_settings
 from .server import create_server
 
@@ -16,8 +17,11 @@ def main():
     args = parser.parse_args()
     settings = load_settings(args.config)
     if args.command == "check":
+        contract = load_contract()
+        version = require_minimum_version(settings.khala_bin, contract["minimum_version"])
         bridge = Bridge(settings)
-        print(f"Ready: node={bridge.node}, transport={settings.transport}, receipt storage initialized")
+        print(f"Ready: Khala CLI version={version}, node={bridge.node}, "
+              f"transport={settings.transport}, receipt storage initialized")
         return
     server = create_server(settings)
     server.run(transport="stdio" if settings.transport == "stdio" else "streamable-http")
