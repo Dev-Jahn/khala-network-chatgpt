@@ -74,15 +74,24 @@ def create_server(settings: Settings) -> FastMCP:
     @mcp.tool(annotations=annotations(False), structured_output=True, meta=security("khala:connect"))
     async def khala_session_open(ctx: Context, conversation_key: str | None = None,
                                  resume_mailbox: str | None = None,
-                                 client_mode: Literal["chat", "work"] = "chat") -> SessionResult:
+                                 client_mode: Literal["chat", "work", "claude"] = "chat") -> SessionResult:
         """Open a stable mailbox for this conversation, or resume an owned mailbox.
 
+        Set client_mode to claude when running in a Claude app, work in ChatGPT
+        Work, or chat in ChatGPT Chat. If the surface is unknown, keep the chat
+        default. This naming hint is used only when creating a mailbox:
+        claude-app-{8 hex digits} for claude, gpt-{client_mode}-{8 hex digits}
+        for chat and work. Existing bindings and explicitly resumed addresses
+        are never renamed.
+
         conversation_key is a non-secret label required only if the host does not
-        supply openai/session metadata. resume_mailbox must come from the user.
-        Set client_mode to work when running in ChatGPT Work, or chat in Chat.
-        If the surface is unknown, keep the chat default. This naming hint is
-        used only when creating a mailbox: gpt-{client_mode}-{8 hex digits}.
-        Existing bindings and explicitly resumed addresses are never renamed.
+        supply openai/session metadata. Claude hosts do not supply it, so there
+        always pass a stable conversation_key and reuse the same value for every
+        call in the conversation; the same key returns the same mailbox. A new
+        conversation with a new key gets a new mailbox. To continue an old
+        mailbox there, pass resume_mailbox with the mailbox ID the user gives
+        (the part of the address before @). It must come from the user and be
+        owned by the same authenticated user.
         """
         owner = identity("khala:connect")
         meta = ctx.request_context.meta

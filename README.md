@@ -1,6 +1,6 @@
 # Khala Network for ChatGPT
 
-An MCP server and plugin that adds ChatGPT mailboxes to an existing [khala-network](https://github.com/Dev-Jahn/khala-network). Existing Claude sessions send mail as usual, and ChatGPT reads its mailbox when the user asks. The integration does not depend on autonomous wake, Claude hooks, or the Channels API.
+An MCP server and plugin that adds ChatGPT and Claude app mailboxes to an existing [khala-network](https://github.com/Dev-Jahn/khala-network). Existing Claude sessions send mail as usual, and ChatGPT reads its mailbox when the user asks. The integration does not depend on autonomous wake, Claude hooks, or the Channels API.
 
 ## Implemented features
 
@@ -22,24 +22,24 @@ This version does not include streams/minds, attachments, signed operator comman
 
 ```mermaid
 flowchart TD
-    C["ChatGPT Chat / Work"] --> M["MCP authentication and ownership checks"]
+    C["ChatGPT Chat / Work, Claude app"] --> M["MCP authentication and ownership checks"]
     M --> D["Conversation mappings and read receipt DB"]
     M --> K["Dedicated Khala node: chatgpt"]
     K <--> L["Existing SSH carrier"]
     L <--> N["Existing servers and Claude sessions"]
 ```
 
-Use a dedicated OS account and a dedicated `KHALA_HOME`. Do not expose an existing Claude user's directory directly to the MCP server. New addresses take the form `gpt-chat-<8 hex digits>@<node>` or `gpt-work-<8 hex digits>@<node>` and do not impersonate an existing process or Claude registration.
+Use a dedicated OS account and a dedicated `KHALA_HOME`. Do not expose an existing Claude user's directory directly to the MCP server. New addresses take the form `gpt-chat-<8 hex digits>@<node>`, `gpt-work-<8 hex digits>@<node>` or `claude-app-<8 hex digits>@<node>` and do not impersonate an existing process or Claude registration.
 
-`khala_session_open` accepts `client_mode="chat"` (default) or `client_mode="work"`. The caller supplies its known surface; the server does not infer Chat/Work from a user-agent string. When the surface is unknown, the default is Chat. The suffix is a random eight-digit hexadecimal identifier, with collision detection and retries inside the allocation transaction. It is not an authentication secret.
+`khala_session_open` accepts `client_mode="chat"` (default), `client_mode="work"`, or `client_mode="claude"` for a Claude app connected as a custom connector. The caller supplies its known surface; the server does not infer it from a user-agent string. When the surface is unknown, the default is Chat. The suffix is a random eight-digit hexadecimal identifier, with collision detection and retries inside the allocation transaction. It is not an authentication secret.
 
 The prefix records the surface at creation, not a live presence signal. Reopening a conversation, switching its mode, restarting the bridge, or explicitly resuming a mailbox preserves its address. Existing `cg-...` addresses, mail, read receipts and retry records remain valid and are not renamed. The new format applies to newly created mailboxes after updating and restarting the bridge; refresh the connection's tool schema so callers can pass `client_mode`.
 
-HTTP mode identifies users by their verified OAuth `issuer + sub`. The `openai/session` value distinguishes conversations only and does not confer authorization. Hosts without this metadata use an explicit `conversation_key`.
+HTTP mode identifies users by their verified OAuth `issuer + sub`. The `openai/session` value distinguishes conversations only and does not confer authorization. Hosts without this metadata, including Claude apps, use an explicit `conversation_key`: the model must pass the same stable label on every call, and a new conversation continues an old mailbox only by passing `resume_mailbox` with the mailbox ID the user provides.
 
 ### Hosting the chatgpt node on an existing hub machine
 
-The physical host and Khala node name are independent. A Mac mini can host both the existing `mini` hub and a separate `chatgpt` node. Give the new node its own `KHALA_HOME`, config with `self chatgpt`, bridge `state_dir`, and carrier process connected to the existing hub. New addresses will then be `gpt-chat-<8 hex digits>@chatgpt` or `gpt-work-<8 hex digits>@chatgpt`. Keep the existing hub's identity and carrier unchanged; never run two carriers against the same home.
+The physical host and Khala node name are independent. A Mac mini can host both the existing `mini` hub and a separate `chatgpt` node. Give the new node its own `KHALA_HOME`, config with `self chatgpt`, bridge `state_dir`, and carrier process connected to the existing hub. New addresses will then be `gpt-chat-<8 hex digits>@chatgpt`, `gpt-work-<8 hex digits>@chatgpt` or `claude-app-<8 hex digits>@chatgpt`. Keep the existing hub's identity and carrier unchanged; never run two carriers against the same home.
 
 The bridge derives the address suffix from the configured Khala node. Do not rewrite only the displayed suffix: envelopes, routing and recipient checks must agree. Node separation is logical; OS isolation additionally requires separate service accounts and appropriate filesystem permissions.
 

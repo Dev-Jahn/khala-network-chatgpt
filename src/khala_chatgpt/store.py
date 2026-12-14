@@ -8,6 +8,9 @@ import secrets
 import sqlite3
 import time
 
+# Surface named by the caller -> prefix of a newly created mailbox.
+PREFIXES = {"chat": "gpt-chat", "work": "gpt-work", "claude": "claude-app"}
+
 
 class Store:
     def __init__(self, directory: Path):
@@ -46,8 +49,8 @@ class Store:
                 raise ValueError("Mailbox not found or not owned by this authenticated user")
 
     def open(self, owner: str, conversation: str, resume: str | None, client_mode: str = "chat") -> str:
-        if client_mode not in {"chat", "work"}:
-            raise ValueError("client_mode must be chat or work")
+        if client_mode not in PREFIXES:
+            raise ValueError("client_mode must be chat, work or claude")
         if not conversation or len(conversation) > 512:
             raise ValueError("A conversation key of 1..512 characters is required")
         conversation = hashlib.sha256(conversation.encode()).hexdigest()
@@ -65,7 +68,7 @@ class Store:
                 # Short, opaque identifiers are display names, never credentials.
                 # Reserve under the same transaction as the conversation binding.
                 for _ in range(128):
-                    mailbox = f"gpt-{client_mode}-{secrets.token_hex(4)}"
+                    mailbox = f"{PREFIXES[client_mode]}-{secrets.token_hex(4)}"
                     inserted = db.execute("INSERT OR IGNORE INTO mailboxes VALUES (?, ?, ?)",
                                           (mailbox, owner, int(time.time())))
                     if inserted.rowcount:

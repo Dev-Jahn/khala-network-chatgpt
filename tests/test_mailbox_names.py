@@ -14,6 +14,8 @@ def test_short_names_and_stable_binding_across_modes(bridge):
     work = bridge.session_open("owner", "work", client_mode="work")
     assert re.fullmatch(r"gpt-chat-[0-9a-f]{8}@chatgpt", chat["address"])
     assert re.fullmatch(r"gpt-work-[0-9a-f]{8}@chatgpt", work["address"])
+    claude = bridge.session_open("owner", "claude", client_mode="claude")
+    assert re.fullmatch(r"claude-app-[0-9a-f]{8}@chatgpt", claude["address"])
     assert bridge.session_open("owner", "chat", client_mode="work") == chat
     assert bridge.session_open("owner", "resume", work["mailbox_id"]) == work
     assert Bridge(bridge.settings).session_open("owner", "work") == work
