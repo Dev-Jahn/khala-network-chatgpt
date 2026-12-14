@@ -18,7 +18,6 @@ class MessageMetadata(TypedDict):
     in_reply_to: str | None
     priority: str
     state: str
-    trust: str
 
 
 # 'from' is a Python keyword, hence functional TypedDict declaration.

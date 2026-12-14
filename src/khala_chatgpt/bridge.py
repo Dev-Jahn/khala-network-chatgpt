@@ -96,8 +96,7 @@ class Bridge:
             metadata = {"id": message_id, "from": fields.get("From", "")[:256], "to": fields["To"],
                         "subject": fields.get("Subject", "")[:240], "date": fields.get("Date", "")[:64],
                         "type": fields.get("Type", "")[:32], "in_reply_to": (fields.get("In-Reply-To", "")[:256] or None),
-                        "priority": fields.get("Priority", "normal")[:32], "state": state,
-                        "trust": "unverified_external_message"}
+                        "priority": fields.get("Priority", "normal")[:32], "state": state}
             return raw, metadata, body.decode("utf-8", errors="replace"), state
         raise ValueError("Message not found in this mailbox")
 
