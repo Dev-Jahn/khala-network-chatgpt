@@ -8,7 +8,10 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned: on Ubuntu 26.04 `mkdir` (uutils coreutils 0.10.0) can report success to
+    # several concurrent callers for one directory, which breaks Khala's mkdir locks.
+    # Return to ubuntu-latest once Khala no longer relies on mkdir for exclusion.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ['3.11', '3.12']
