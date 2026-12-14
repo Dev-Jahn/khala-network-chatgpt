@@ -37,7 +37,7 @@ jobs:
       - name: Add upstream compatibility suite
         run: |
           git -C .test-upstream fetch --depth 1 origin dev
-          git -C .test-upstream restore --source=FETCH_HEAD -- test/mailbox-compat.py
+          git -C .test-upstream restore --source=FETCH_HEAD -- test/mailbox-compat.py test/lib/isolate.sh
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
